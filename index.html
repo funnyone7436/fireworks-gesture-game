@@ -2,40 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Firework Gesture Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🎆 Firework Gesture Game</title>
   <style>
-    body { margin:0; overflow:hidden; background:#000; }
+    html, body { margin:0; padding:0; width:100%; height:100dvh; overflow:hidden; background:#000; touch-action:none; -webkit-tap-highlight-color:transparent; }
     #fireworks-container, #overlay {
-      position:absolute; top:0; left:0;
-      width:100vw; height:100vh;
+      position:fixed; top:0; left:0;
+      width:100vw; height:100dvh;
       pointer-events:none;
     }
 
 	#introScreen {
-	  position: absolute;
-	  top: 0;
-	  left: 0;
-	  width: 100vw;
-	  height: 100vh;
-	  background: rgba(0, 0, 0, 0.85);
+	  position: fixed;
+	  inset: 0;
+	  background: rgba(0, 0, 0, 0.88);
 	  color: white;
 	  z-index: 999;
 	  display: flex;
 	  flex-direction: column;
 	  align-items: center;
-	  justify-content: flex-start; /* Push content to the top */
-	  padding-top: 20px; /* Adjust this value to move higher or lower */
+	  justify-content: center;
+	  padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+	  box-sizing: border-box;
+	  overflow-y: auto;
 	  text-align: center;
 	}
 
     #introScreen h1 {
-      font-size: 2.5em;
-      margin-bottom: 20px;
+      font-size: clamp(24px, 6.5vw, 40px);
+      margin: 0 0 14px 0;
     }
 
     #introScreen p, #introScreen ul {
       max-width: 600px;
-      font-size: 1.2em;
+      font-size: clamp(14px, 3.8vw, 18px);
+      line-height: 1.5;
     }
 
     #introScreen ul {
@@ -47,20 +48,46 @@
     #introScreen ul li::before {
       content: "🎯 ";
     }
-	
-	
 
     #startGameBtn {
-      margin-top: 30px;
-      font-size: 1.2em;
-      padding: 10px 20px;
+      margin-top: 24px;
+      font-size: 18px;
+      padding: 12px 24px;
+      min-height: 48px;
       background: #0ff;
       color: #000;
       border: none;
       border-radius: 8px;
       cursor: pointer;
+      font-weight: bold;
     }
-	
+
+    #uiOverlay {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 10px;
+      color: white;
+      font-family: sans-serif;
+      z-index: 20;
+      user-select: none;
+    }
+
+    #githubCredit {
+      position: absolute;
+      bottom: 40px;
+      right: 40px;
+      text-align: right;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    @media (max-width: 767px) {
+      #githubCredit {
+        position: static;
+        margin-top: 20px;
+        text-align: center;
+      }
+    }
   </style>
 
   <!-- Dependencies -->
@@ -73,7 +100,7 @@
   <canvas id="overlay"></canvas>
 
   <!-- UI overlay -->
-  <div id="uiOverlay" style="position:absolute; top:10px; left:10px; color:white; font-family:sans-serif; z-index:20;">
+  <div id="uiOverlay">
     <div>⏱️ Time: <span id="timer">0.0</span></div>
     <div>🎉 Bursts: <span id="score">0</span></div>
     <label style="display:flex; align-items:center; margin-top:5px;">
@@ -97,14 +124,7 @@
 	- Use body and hand gestures clearly in view
 	</p>
     <button id="startGameBtn">▶️ Start Game</button>
-	<div id="githubCredit" style="
-	  position: absolute;
-	  bottom: 60px;
-	  right: 60px;
-	  text-align: right;
-	  color: #fff;
-	  font-size: 14px;
-	">
+	<div id="githubCredit">
 	  <p style="margin: 0;">🔐 No worries, just fun!</p>
 	  <a href="https://github.com/funnyone7436/fireworks-gesture-game"
 		 target="_blank"
